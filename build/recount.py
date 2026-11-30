@@ -55,8 +55,8 @@ def fix_body(p, body):
         changes.append('%s: плитка %s %s→%s' % (p, m.group(2), m.group(4), pl(n)))
         return m.group(1) + m.group(3) + pl(n) + m.group(5)
     body = re.sub(r'(<a class="tile" href="#([a-z0-9.\-]+)">)(<b>[^<]*</b><span>)(\d+ позици[яий]+)(</span>)', tile, body)
-    # плитка «Изделия на 3D-принтере» на главной (класс tile pl, с иконкой)
-    body = re.sub(r'(<a class="tile pl" href="#(pechat-3d)">.*?<b>[^<]*</b>)(<span>)(\d+ позици[яий]+)(</span>)', tile, body)
+    # плитки разделов на главной (класс tile pl, с иконкой)
+    body = re.sub(r'(<a class="tile pl[^"]*" href="#([a-z0-9.\-]+)">(?:(?!</a>).)*?<b>(?:(?!</b>).)*</b>)(<span>)(\d+ позици[яий]+)(</span>)', tile, body, flags=re.S)
     n = count(p)
     if n is not None and ids_of(body):
         def tot(m):
@@ -70,6 +70,21 @@ T2 = re.sub(r'(<template data-p="([^"]*)" data-t="[^"]*">)(.*?)(</template>)',
             lambda m: m.group(1) + fix_body(m.group(2), m.group(3)) + m.group(4), T, flags=re.S)
 if T2 != T and '--dry' not in sys.argv:
     open(F, 'w', encoding='utf8').write(T2)
+
+# подвал (FOOT в data.json): «Разделы каталога» и «Бренды» — те же числа, что на страницах
+DF = os.path.join(B, 'data.json')
+DS = open(DF, encoding='utf8').read()
+D = json.loads(DS)
+def foot(m):
+    n = count(m.group(2))
+    if n is None or str(n) == m.group(4):
+        return m.group(0)
+    changes.append('подвал: %s %s→%d' % (m.group(2), m.group(4), n))
+    return m.group(1) + m.group(3) + str(n) + m.group(5)
+F2 = re.sub(r'(<a href="#([a-z0-9.\-]+)">(?:<img[^>]*>)?<span>[^<]*</span>)(<i>)(\d+)(</i>)', foot, D['FOOT'])
+if F2 != D['FOOT'] and '--dry' not in sys.argv:
+    D['FOOT'] = F2
+    json.dump(D, open(DF, 'w', encoding='utf8'), ensure_ascii=False)
 print('recount: исправлено счётчиков %d' % len(changes))
 for c in changes:
     print('  ' + c)
