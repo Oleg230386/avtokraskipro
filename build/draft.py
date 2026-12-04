@@ -19,11 +19,28 @@ js += '\nwindow.KK=' + json.dumps(KK, ensure_ascii=False, separators=(',', ':'))
 # Какой ключ в каком пакете — window.BIGI в черновике (lb.js). В git пакеты не хранятся (собираются из build/big/).
 BIGD = os.path.join(ROOT, 'site_big'); os.makedirs(BIGD, exist_ok=True)
 _bf = sorted(f for f in os.listdir(B + '/big') if f.endswith('.webp'))
-packs, BIGI, cur, sz = [{}], {}, 0, 0
-for f in _bf:
-    d = 'data:image/webp;base64,' + base64.b64encode(open(B + '/big/' + f, 'rb').read()).decode()
-    if sz and sz + len(d) > 650000: packs.append({}); sz = 0
-    packs[-1][f[:-5]] = d; sz += len(d); BIGI[f[:-5]] = len(packs) - 1
+# 04.12.2026: раскладка по пакетам закреплена в build/big_packs.json (ключ → номер пакета), чтобы новое фото
+# не сдвигало все пакеты (раньше при сортировке по алфавиту менялись почти все пакеты и их приходилось перезаливать).
+# Новые ключи дописываются в последний пакет (или в новый, если последний полон).
+_PF = os.path.join(B, 'big_packs.json')
+_PM = json.load(open(_PF)) if os.path.exists(_PF) else {}
+_dat = {f[:-5]: 'data:image/webp;base64,' + base64.b64encode(open(B + '/big/' + f, 'rb').read()).decode() for f in _bf}
+BIGI = {k: n for k, n in _PM.items() if k in _dat}
+if not BIGI and not _PM:  # первый запуск — старая раскладка по алфавиту
+    sz, n = 0, 0
+    for k in sorted(_dat):
+        if sz and sz + len(_dat[k]) > 650000: n += 1; sz = 0
+        BIGI[k] = n; sz += len(_dat[k])
+_np = max(BIGI.values()) + 1 if BIGI else 1
+packs = [{} for _ in range(_np)]
+for k, n in BIGI.items(): packs[n][k] = _dat[k]
+for k in sorted(_dat):
+    if k in BIGI: continue
+    if sum(len(v) for v in packs[-1].values()) + len(_dat[k]) > 650000 and packs[-1]: packs.append({})
+    packs[-1][k] = _dat[k]; BIGI[k] = len(packs) - 1
+packs = [dict(sorted(pk.items())) for pk in packs]
+BIGI = dict(sorted(BIGI.items()))
+json.dump(BIGI, open(_PF, 'w'), separators=(',', ':'))
 for n, pk in enumerate(packs):
     p = os.path.join(BIGD, 'b%d.json' % n); s_ = json.dumps(pk, separators=(',', ':'))
     if not os.path.exists(p) or open(p).read() != s_: open(p, 'w').write(s_)
