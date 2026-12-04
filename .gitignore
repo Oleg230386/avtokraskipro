@@ -4,3 +4,4 @@ __pycache__/
 .deploy/
 site_big/
 site_docs/
+site_sx/

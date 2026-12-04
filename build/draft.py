@@ -47,6 +47,32 @@ for n, pk in enumerate(packs):
 for f in os.listdir(BIGD):
     if f.startswith('b') and int(f[1:-5]) >= len(packs): os.remove(os.path.join(BIGD, f))
 js = 'window.BIGI=' + json.dumps(BIGI, separators=(',', ':')) + ';\n' + js
+# 04.12.2026: доп. фото и картинки (site/img/sx-*.json) в черновике тоже собраны в пакеты site_sx/xp<N>.json
+# (в артефакте img/sxp<N>.json): артефакт держит максимум 512 файлов. Раскладка закреплена в build/sx_packs.json,
+# новые ключи дописываются в последний пакет. Карта ключ→пакет — window.SXI (draft_app.js, ldImg).
+SXD = os.path.join(ROOT, 'site_sx'); os.makedirs(SXD, exist_ok=True)
+_SF = os.path.join(B, 'sx_packs.json')
+_SM = json.load(open(_SF)) if os.path.exists(_SF) else {}
+_sx = {}
+for f in sorted(os.listdir(os.path.join(ROOT, 'site', 'img'))):
+    if f.startswith('sx-') and f.endswith('.json'):
+        _sx.update(json.load(open(os.path.join(ROOT, 'site', 'img', f))))
+SXI = {k: n for k, n in _SM.items() if k in _sx}
+spk = [{} for _ in range(max(SXI.values()) + 1 if SXI else 1)]
+for k, n in SXI.items(): spk[n][k] = _sx[k]
+for k in sorted(_sx):
+    if k in SXI: continue
+    if spk[-1] and sum(len(v) for v in spk[-1].values()) + len(_sx[k]) > 650000: spk.append({})
+    spk[-1][k] = _sx[k]; SXI[k] = len(spk) - 1
+SXI = dict(sorted(SXI.items()))
+json.dump(SXI, open(_SF, 'w'), separators=(',', ':'))
+for n, pk in enumerate(spk):
+    p_ = os.path.join(SXD, 'xp%d.json' % n); s_ = json.dumps(dict(sorted(pk.items())), separators=(',', ':'))
+    if not os.path.exists(p_) or open(p_).read() != s_: open(p_, 'w').write(s_)
+for f in os.listdir(SXD):
+    if f.startswith('xp') and int(f[2:-5]) >= len(spk): os.remove(os.path.join(SXD, f))
+js = 'window.SXI=' + json.dumps(SXI, separators=(',', ':')) + ';\n' + js
+print('sx packs', len(spk), len(SXI))
 print('big packs', len(packs), len(BIGI))
 # Страницы переводных техкарт (build/tds_ru) в черновике: в артефакте мало места под файлы, поэтому webp-страницы
 # собираются в пакеты site_docs/t<N>.json (в артефакте docs/t<N>.json), карта страница→пакет — window.TDP (tdv.js).
