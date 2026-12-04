@@ -153,7 +153,10 @@ def meta_for(pid, h1, count, chips):
                 'Оптовые цены на автокраски, лаки, грунты, абразивы и оборудование PPG, U-POL, RANAL, RUPES, Walcom — индивидуально. Дистрибьютор, комплектация мастерских, доставка по Казахстану и СНГ.')
     if pid == 'sovety':
         return ('Полезные советы по покраске авто — Avtokraski_Pro, Астана',
-                'Советы от Avtokraski_Pro: как подобрать и настроить краскопульт, выбрать дюзу под базу, лак и грунт, как выбрать полировальную машинку — роторную или эксцентриковую, чем отличаются лаки MS, HS и UHS/VHS, как выбрать автомобильную шпатлёвку, сколько нужно защитного покрытия Raptor.')
+                'Советы от Avtokraski_Pro: как подобрать и настроить краскопульт, выбрать дюзу под базу, лак и грунт, как выбрать полировальную машинку — роторную или эксцентриковую, чем отличаются лаки MS, HS и UHS/VHS, как выбрать автомобильную шпатлёвку, как красить авто зимой в холодном гараже, сколько нужно защитного покрытия Raptor.')
+    if pid == 'sovety.pokraska-zimoy':
+        return ('Покраска авто зимой в холодном гараже: при какой температуре можно красить, разбавитель, сушка | Avtokraski_Pro',
+                'Можно ли красить машину зимой: минимальная температура металла и материалов, прогрев гаража и кузова, быстрый разбавитель PPG D808 и U-POL S2044, паузы между слоями, сушка без помутнения лака. Советы Avtokraski_Pro, Астана.')
     if pid == 'sovety.gradacii-shlifovki':
         return ('Соблюдение градаций при шлифовке и выбор шлифовального инструмента: P80 → P240, ход 3/6/9 мм | Avtokraski_Pro',
                 'Почему нельзя прыгать с P80 на P240 и грунтовать по крупной риске: просадка рисок, правило шага 100 единиц. Ход эксцентрика 3, 6, 9 мм — шлифмашинки RUPES и абразивы Norton Cyclonic на каждый этап. Астана.')
@@ -268,7 +271,7 @@ def page(pid, title_t, body):
     if pid.startswith('sovety.'):  # статья — разметка Article для поиска
         ld += '<script type="application/ld+json">%s</script>' % json.dumps(
             {"@context": "https://schema.org", "@type": "Article", "headline": h1[:110], "description": desc, "url": url,
-             "inLanguage": "ru", "image": DOMAIN + ("/img/raptor-rlb-box.webp" if "raptor" in pid else "/img/p0093.webp" if "shpatlev" in pid else "/img/rupes-lhr15v-3.webp" if "polirov" in pid else "/img/up-s2081.webp" if "laki" in pid else "/img/slimk-1.webp"),
+             "inLanguage": "ru", "image": DOMAIN + ("/img/p0677.webp" if "zimoy" in pid else "/img/raptor-rlb-box.webp" if "raptor" in pid else "/img/p0093.webp" if "shpatlev" in pid else "/img/rupes-lhr15v-3.webp" if "polirov" in pid else "/img/up-s2081.webp" if "laki" in pid else "/img/slimk-1.webp"),
              "author": {"@type": "Organization", "name": "Avtokraski_Pro"},
              "publisher": {"@type": "Organization", "name": "Avtokraski_Pro", "logo": {"@type": "ImageObject", "url": DOMAIN + "/img/logo.webp"}}}, ensure_ascii=False)
     hsc = ''
@@ -391,12 +394,13 @@ def pp_tds(code):
 _dj = re.search(r'var DOCS=(\{.*\});$', open(B + '/app.js', encoding='utf8').read(), re.M).group(1)
 PP_DOCS = json.loads(re.sub(r'([{,])(pdf|pg|src|rows|hard):', r'\1"\2":', _dj))
 
-TIPB = re.search(r'<a class="tipb".*?</a>', T, re.S).group(0)  # кнопка «Полезные советы» (из шаблона раздела краскопультов)
+TIPB = re.search(r'<a class="tipb" href="#sovety.nastroyka-kraskopulta".*?</a>', T, re.S).group(0)  # кнопка «Полезные советы» (из шаблона раздела краскопультов)
 TIPB2 = re.search(r'<a class="tipb" href="#sovety.vybor-polirovalnoy-mashinki".*?</a>', T, re.S).group(0)  # совет по полировальным машинкам
 TIPB3 = re.search(r'<a class="tipb" href="#sovety.laki-ms-hs-uhs-vhs".*?</a>', T, re.S).group(0)  # совет по лакам
 TIPB4 = re.search(r'<a class="tipb" href="#sovety.vybor-shpatlevki".*?</a>', T, re.S).group(0)  # совет по шпатлёвкам
 TIPB5 = re.search(r'<a class="tipb" href="#sovety.raptor-skolko-nuzhno".*?</a>', T, re.S).group(0)  # совет по Raptor
 TIPB6 = re.search(r'<a class="tipb" href="#sovety.gradacii-shlifovki".*?</a>', T, re.S).group(0)  # совет по градациям шлифовки
+TIPB7 = re.search(r'<a class="tipb" href="#sovety.pokraska-zimoy".*?</a>', T, re.S).group(0)  # совет по покраске зимой
 
 RELM = {"Краскопульты":["Лаки","Разбавители","Грунты","Ленты и маскировка","Абразивы","Прочие материалы"],"Лаки":["Разбавители","Краскопульты","Абразивы","Ленты и маскировка","Автохимия и полировка"],"Грунты":["Разбавители","Шпатлёвки","Абразивы","Краскопульты","Ленты и маскировка"],"Шпатлёвки":["Абразивы","Грунты","Прочие материалы","Ленты и маскировка"],"Разбавители":["Лаки","Грунты","Краскопульты","Ленты и маскировка"],"Абразивы":["Шпатлёвки","Грунты","Автохимия и полировка","Ленты и маскировка"],"Ленты и маскировка":["Абразивы","Лаки","Краскопульты","Прочие материалы"],"Аэрозоли":["Абразивы","Ленты и маскировка","Прочие материалы","Аэрозоли"],"Автохимия и полировка":["Автохимия и полировка","Абразивы","Оборудование"],"Оборудование":["Абразивы","Краскопульты","Оборудование","Ленты и маскировка","Автохимия и полировка"],"Прочие материалы":["Абразивы","Ленты и маскировка","Лаки","Разбавители"],"Эмаль для спецтехники и металлоконструкций":["Разбавители","Краскопульты","Грунты","Абразивы"],"Изделия на 3D-принтере":["Абразивы","Шпатлёвки","Оборудование","Прочие материалы"]}
 import random as _rnd
@@ -475,6 +479,7 @@ def product_page(sl):
             + (TIPB4 if re.search(r'(?i)шпат[леё]*вк|шпак[леё]*вк', ti) or cat == 'Шпатлёвки' else '')
             + (TIPB5 if re.search(r'(?i)raptor', ti) else '')
             + (TIPB6 if cat == 'Абразивы' or re.search(r'(?i)шлифовальн\w* машинк', ti) else '')
+            + (TIPB7 if cat == 'Разбавители' or re.search(r'(?i)ускоритель сушки|пирометр', ti) else '')
             + rel_block(i, cat, ti)
             + '<a class="pvb pvb2" href="%s">← Вернуться к каталогу</a>' % path_of(back)
             + '</div><footer data-f></footer>')
