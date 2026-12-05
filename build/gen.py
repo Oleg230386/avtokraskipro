@@ -133,64 +133,90 @@ def pl(n):
     w = 'позиция' if a == 1 and b != 11 else ('позиции' if 2 <= a <= 4 and not 12 <= b <= 14 else 'позиций')
     return '%d %s' % (n, w)
 
+# Другие варианты написания (для поиска): начало кода -> строка
+AKA = [
+    ('LHR15V', 'RUPES BigFoot LHR15 Mark V, Rupes Mark 5, Рупес Марк 5, Rupes LHR15V, LHR15 Mark 5, Rupes BigFoot 15'),
+    ('LHR21V', 'RUPES BigFoot LHR21 Mark V, Rupes Mark 5 21, Рупес Марк 5 21 мм, Rupes LHR21V, Rupes BigFoot 21'),
+    ('LHR15III', 'RUPES BigFoot LHR15 Mark III, Rupes Mark 3, Рупес Марк 3, Rupes LHR15 III'),
+    ('LHR21III', 'RUPES BigFoot LHR21 Mark III, Rupes Mark 3 21, Рупес Марк 3 21 мм, Rupes LHR21 III'),
+    ('LHR15/', 'RUPES BigFoot LHR15ES, Rupes Mark 1, Рупес Марк 1, Rupes BigFoot 15'),
+    ('LHR21/', 'RUPES BigFoot LHR21ES, Rupes Mark 1 21, Рупес Марк 1 21 мм, Rupes BigFoot 21'),
+    ('LHR75', 'RUPES BigFoot Mini LHR75, Rupes Mini, Рупес Мини 75, Rupes LHR75E'),
+    ('LHR12', 'RUPES BigFoot LHR12, Rupes 12 мм, Рупес LHR12'),
+    ('LHR19E', 'RUPES LH19E, Rupes роторная машинка, Рупес роторка, Rupes LHR19E'),
+    ('HLR15', 'RUPES BigFoot iBrid HLR15, Rupes iBrid 15, Рупес Айбрид, аккумуляторный Рупес'),
+    ('HLR21', 'RUPES BigFoot iBrid HLR21, Rupes iBrid 21, Рупес Айбрид 21, аккумуляторный Рупес'),
+    ('HLR75', 'RUPES iBrid HLR75, Rupes iBrid Mini, Рупес Айбрид Мини'),
+    ('HR81', 'RUPES iBrid Nano HR81, Rupes Nano, Рупес Нано'),
+    ('LK900', 'RUPES Mille LK900E, Rupes Mille, Рупес Милле'),
+]
+def aka_for(code, brand):
+    c = (code or '').strip()
+    for k, v in AKA:
+        if c.upper().startswith(k.upper()):
+            if '/LUX' in c.upper(): v += ', комплектация LUX (Deluxe, DLX)'
+            elif '/STD' in c.upper(): v += ', комплектация STD (только машинка)'
+            return v
+    return ''
+
 def meta_for(pid, h1, count, chips):
     city = 'Астана'
     if pid == 'home':
-        return ('Avtokraski_Pro — автокраски, лаки, грунты и материалы для кузовного ремонта в Астане',
+        return ('Автокраски PRO (Avtokraski_Pro) — автокраски, лаки, грунты и материалы для кузовного ремонта в Астане',
                 'Магазин автокрасок в Астане: лаки, грунты, шпатлёвки, абразивы, краскопульты PPG, U-POL, RANAL, Norton. '
                 'Подбор краски по коду цвета. Доставка по Казахстану и СНГ, Kaspi Red и рассрочка.')
     if pid == 'o-kompanii':
-        return ('О компании Avtokraski_Pro — автокраски и материалы для кузовного ремонта в Астане',
-                'Avtokraski_Pro — магазин автокрасок в Астане: более 1000 позиций PPG, U-POL, RANAL, Norton, RUPES. Официальный дистрибьютор, подбор краски по коду, доставка по Казахстану и СНГ.')
+        return ('О компании «Автокраски PRO» (Avtokraski_Pro) — автокраски и материалы для кузовного ремонта в Астане',
+                '«Автокраски PRO» (avtokraskipro.kz) — магазин автокрасок в Астане: более 1000 позиций PPG, U-POL, RANAL, Norton, RUPES. Официальный дистрибьютор, подбор краски по коду, доставка по Казахстану и СНГ.')
     if pid == 'kurs-kolorista':
-        return ('Обучение колористике с нуля в Астане — курс «Колорист с нуля до сотни» за 14 дней | Avtokraski_Pro',
+        return ('Обучение колористике с нуля в Астане — курс «Колорист с нуля до сотни» за 14 дней | Автокраски PRO',
                 'Курс колориста с нуля в Астане: 14 дней в действующей колерной на реальных красках. Подбор цвета, картотека, спектрофотометр, анализ краски. Экзамен, сертификат, гарантия результата и 6 месяцев технической поддержки.')
     if pid == 'podbor-avtoemali':
-        return ('Подбор автоэмали в Астане по коду цвета и спектрофотометром — 1 500 ₸ | Avtokraski_Pro',
+        return ('Подбор автоэмали в Астане по коду цвета и спектрофотометром — 1 500 ₸ | Автокраски PRO',
                 'Подбор автомобильной краски в Астане: по коду цвета, образцу и спектрофотометром, подбор в стык. Металлик, перламутр. Подбор 1 500 ₸, от 100 мл, заправка в баллончики. ул. Талапкерская, 24А, без выходных.')
     if pid == 'optom':
-        return ('Автокраски и материалы оптом для СТО и малярных цехов — Астана, Казахстан | Avtokraski_Pro',
+        return ('Автокраски и материалы оптом для СТО и малярных цехов — Астана, Казахстан | Автокраски PRO',
                 'Оптовые цены на автокраски, лаки, грунты, абразивы и оборудование PPG, U-POL, RANAL, RUPES, Walcom — индивидуально. Дистрибьютор, комплектация мастерских, доставка по Казахстану и СНГ.')
     if pid == 'sovety':
-        return ('Полезные советы по покраске авто — Avtokraski_Pro, Астана',
+        return ('Полезные советы по покраске авто — Автокраски PRO, Астана',
                 'Советы от Avtokraski_Pro: как подобрать и настроить краскопульт, выбрать дюзу под базу, лак и грунт, как выбрать полировальную машинку — роторную или эксцентриковую, чем отличаются лаки MS, HS и UHS/VHS, как выбрать автомобильную шпатлёвку, как красить авто зимой в холодном гараже, сколько нужно защитного покрытия Raptor.')
     if pid == 'sovety.pokraska-zimoy':
-        return ('Покраска авто зимой в холодном гараже: при какой температуре можно красить, разбавитель, сушка | Avtokraski_Pro',
+        return ('Покраска авто зимой в холодном гараже: при какой температуре можно красить, разбавитель, сушка | Автокраски PRO',
                 'Можно ли красить машину зимой: минимальная температура металла и материалов, прогрев гаража и кузова, быстрый разбавитель PPG D808 и U-POL S2044, паузы между слоями, сушка без помутнения лака. Советы Avtokraski_Pro, Астана.')
     if pid == 'sovety.gradacii-shlifovki':
-        return ('Соблюдение градаций при шлифовке и выбор шлифовального инструмента: P80 → P240, ход 3/6/9 мм | Avtokraski_Pro',
+        return ('Соблюдение градаций при шлифовке и выбор шлифовального инструмента: P80 → P240, ход 3/6/9 мм | Автокраски PRO',
                 'Почему нельзя прыгать с P80 на P240 и грунтовать по крупной риске: просадка рисок, правило шага 100 единиц. Ход эксцентрика 3, 6, 9 мм — шлифмашинки RUPES и абразивы Norton Cyclonic на каждый этап. Астана.')
     if pid == 'sovety.raptor-skolko-nuzhno':
-        return ('U-POL Raptor: сколько нужно на пороги, кузов пикапа, Land Cruiser — расход и цены | Avtokraski_Pro',
+        return ('U-POL Raptor: сколько нужно на пороги, кузов пикапа, Land Cruiser — расход и цены | Автокраски PRO',
                 'Сколько защитного покрытия U-POL Raptor нужно на пороги, кузов пикапа и Land Cruiser. Расход и шагрень, аэрозоль 1K или 2K, пистолеты GUN/VN и GUN/1, цены в Астане.')
     if pid == 'sovety.vybor-shpatlevki':
-        return ('Как выбрать шпатлёвку для авто: виды и для чего каждая нужна (U-POL) | Avtokraski_Pro',
+        return ('Как выбрать шпатлёвку для авто: виды и для чего каждая нужна (U-POL) | Автокраски PRO',
                 'Какую автомобильную шпатлёвку выбрать: со стекловолокном, алюминиевая, карбоновая, универсальная, доводочная, облегчённая, для пластика и жидкая. Порядок слоёв, таблица выбора, шпатлёвки U-POL. Астана.')
     if pid == 'sovety.laki-ms-hs-uhs-vhs':
-        return ('Лаки MS, HS, UHS/VHS и быстрые лаки: что такое сухой остаток и какой лак выбрать | Avtokraski_Pro',
+        return ('Лаки MS, HS, UHS/VHS и быстрые лаки: что такое сухой остаток и какой лак выбрать | Автокраски PRO',
                 'Чем отличаются лаки MS, HS, UHS и VHS, что такое сухой остаток и VOC, сколько слоёв наносить, где какой лак применять. Плюсы и минусы быстрых лаков. Советы Avtokraski_Pro, Астана.')
     if pid == 'sovety.vybor-polirovalnoy-mashinki':
-        return ('Как выбрать полировальную машинку: роторная или эксцентриковая (RUPES LH19E и LHR15 Mark V) | Avtokraski_Pro',
+        return ('Как выбрать полировальную машинку: роторная или эксцентриковая (RUPES LH19E и LHR15 Mark V) | Автокраски PRO',
                 'Чем роторная полировальная машинка отличается от эксцентриковой (DA): скорость, риск прожига, голограммы. Ход 12/15/21 мм, круги и пасты RUPES по цветам, советы по полировке.')
     if pid == 'sovety.nastroyka-kraskopulta':
-        return ('Как настроить краскопульт: выбор дюзы, давление, факел, мойка Walcom и Anest Iwata | Avtokraski_Pro',
+        return ('Как настроить краскопульт: выбор дюзы, давление, факел, мойка Walcom и Anest Iwata | Автокраски PRO',
                 'Какую дюзу выбрать под базу (1.3), лак (1.4), грунт (1.7), жидкую шпатлёвку и Raptor (2.0–2.5). Давление, ширина факела, подача краски и правильная мойка краскопультов Walcom и Anest Iwata.')
     brands = ', '.join(chips[:5])
     if pid.startswith('brand-'):
         secs = ', '.join(c.lower() for c in chips[:4])
-        return ('%s — каталог и цены в Астане | Avtokraski_Pro' % h1,
+        return ('%s — каталог и цены в Астане | Автокраски PRO' % h1,
                 '%s в Астане: %s%s. Цены в тенге, наличие и консультация в WhatsApp, доставка по Казахстану и СНГ.'
                 % (h1, pl(count), (' — ' + secs) if secs else ''))
     if '.' in pid:
-        return ('%s — цены и наличие в Астане | Avtokraski_Pro' % h1,
+        return ('%s — цены и наличие в Астане | Автокраски PRO' % h1,
                 '%s в Астане: %s с ценами в тенге и фасовкой. Узнать наличие в WhatsApp, доставка по Казахстану и СНГ.'
                 % (h1, pl(count)))
-    return ('%s — купить в Астане, цены | Avtokraski_Pro' % h1,
+    return ('%s — купить в Астане, цены | Автокраски PRO' % h1,
             '%s в Астане%s: %s с ценами и фасовкой. Подбор и консультация в WhatsApp, доставка по Казахстану и СНГ.'
             % (h1, (' — ' + brands) if brands else '', pl(count)))
 
 LD_HOME = {
-    "@context": "https://schema.org", "@type": "AutoPartsStore", "name": "Avtokraski_Pro",
+    "@context": "https://schema.org", "@type": "AutoPartsStore", "name": "Автокраски PRO", "alternateName": ["Avtokraski_Pro", "AvtokraskiPro", "Автокраски Про", "avtokraskipro.kz"],
     "url": DOMAIN + "/", "logo": DOMAIN + "/img/logo.webp", "image": DOMAIN + "/img/logo.webp",
     "telephone": "+77771187355",
     "address": {"@type": "PostalAddress", "streetAddress": "ул. Талапкерская, 24А, 2 этаж",
@@ -272,15 +298,15 @@ def page(pid, title_t, body):
         ld += '<script type="application/ld+json">%s</script>' % json.dumps(
             {"@context": "https://schema.org", "@type": "Article", "headline": h1[:110], "description": desc, "url": url,
              "inLanguage": "ru", "image": DOMAIN + ("/img/p0677.webp" if "zimoy" in pid else "/img/raptor-rlb-box.webp" if "raptor" in pid else "/img/p0093.webp" if "shpatlev" in pid else "/img/rupes-lhr15v-3.webp" if "polirov" in pid else "/img/up-s2081.webp" if "laki" in pid else "/img/slimk-1.webp"),
-             "author": {"@type": "Organization", "name": "Avtokraski_Pro"},
-             "publisher": {"@type": "Organization", "name": "Avtokraski_Pro", "logo": {"@type": "ImageObject", "url": DOMAIN + "/img/logo.webp"}}}, ensure_ascii=False)
+             "author": {"@type": "Organization", "name": "Автокраски PRO"},
+             "publisher": {"@type": "Organization", "name": "Автокраски PRO", "logo": {"@type": "ImageObject", "url": DOMAIN + "/img/logo.webp"}}}, ensure_ascii=False)
     hsc = ''
     if hs_cards:
         hsc = '<script>window.HSC=%s;</script>' % json.dumps({str(k): v for k, v in hs_cards.items()}, ensure_ascii=False).replace('</', '<\\/')
     doc = ('<!DOCTYPE html>\n<html lang="ru"><head><meta charset="utf-8">' + LNG_HEAD + GA +
            '<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">'
            '<title>%s</title><meta name="description" content="%s"><link rel="canonical" href="%s">'
-           '<meta property="og:type" content="website"><meta property="og:site_name" content="Avtokraski_Pro">'
+           '<meta property="og:type" content="website"><meta property="og:site_name" content="Автокраски PRO">'
            '<meta property="og:title" content="%s"><meta property="og:description" content="%s"><meta property="og:url" content="%s">'
            '<meta property="og:image" content="%s/img/logo.webp"><meta property="og:locale" content="ru_RU">'
            '<link rel="icon" href="/img/ig-av.webp" type="image/webp"><meta name="theme-color" content="#c8161d">'
@@ -469,6 +495,7 @@ def product_page(sl):
             + '<div class="pvw pp"><a class="pvb" href="%s">← Назад к разделу «%s»</a>' % (path_of(back), e(crumbs[-1][1])) + ph
             + '<div class="pvc">%s</div><h1>%s</h1>' % (e(cat), e(ti)) + ('<dl>%s</dl>' % rows if rows else '')
             + '<h3>Описание</h3>' + ('<p class="pvd">%s</p>' % e(ds) if ds else '<p class="pvd none">Подробное описание, применение и совместимость уточняйте у менеджера в WhatsApp.</p>')
+            + (('<p class="pvd aka"><b>Также ищут как:</b> %s</p>' % e(aka_for(code, brand))) if aka_for(code, brand) else '')
             + pp_tds(code)
             + ('<div class="price">%s</div>' % pr_html if pr_html else '')
             + ('<a class="btn" href="%s" target="_blank" rel="noopener">Узнать цену и наличие</a>' % (wa_href or ('https://wa.me/77771187355?text=' + urllib.parse.quote('Здравствуйте! Интересует товар: ' + ti + '. Подскажите цену и наличие.'))))
@@ -494,7 +521,7 @@ def product_page(sl):
     pn = _price_num(pr)
     if brand == 'Walmec': brand = 'Walcom'  # бренд пишем только Walcom
     sti = ti if (not brand or brand.lower() in ti.lower()) else brand + ' ' + ti
-    title = '%s — купить в Астане%s | Avtokraski_Pro' % (sti, (', цена %s' % pr) if pn else '')
+    title = '%s — купить в Астане%s | Автокраски PRO' % (sti, (', цена %s' % pr) if pn else '')
     dsc = (ds.replace('\n', ' ')[:150].rsplit(' ', 1)[0] + '…') if len(ds) > 155 else ds
     desc = '%s%s. %sКупить в Астане, доставка по Казахстану и СНГ. Наличие — в WhatsApp.' % (sti, (' — ' + pr) if pn else '', (dsc + ' ') if dsc else '')
     img_url = DOMAIN + ('/img/%s.webp' % imgs_k[0] if imgs_k else '/img/logo.webp')
@@ -502,7 +529,7 @@ def product_page(sl):
     if ds: prod["description"] = ds[:1000]
     if code: prod["sku"] = code
     if brand: prod["brand"] = {"@type": "Brand", "name": brand}
-    if pn: prod["offers"] = {"@type": "Offer", "price": pn, "priceCurrency": "KZT", "url": url, "availability": "https://schema.org/InStock", "seller": {"@type": "Organization", "name": "Avtokraski_Pro"}}
+    if pn: prod["offers"] = {"@type": "Offer", "price": pn, "priceCurrency": "KZT", "url": url, "availability": "https://schema.org/InStock", "seller": {"@type": "Organization", "name": "Автокраски PRO"}}
     items = [{"@type": "ListItem", "position": 1, "name": "Главная", "item": DOMAIN + "/"}]
     for p_, n_ in crumbs:
         items.append({"@type": "ListItem", "position": len(items) + 1, "name": n_, "item": DOMAIN + path_of(p_)})
@@ -513,7 +540,7 @@ def product_page(sl):
     doc = ('<!DOCTYPE html>\n<html lang="ru"><head><meta charset="utf-8">' + LNG_HEAD + GA +
            '<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">'
            '<title>%s</title><meta name="description" content="%s"><link rel="canonical" href="%s">'
-           '<meta property="og:type" content="product"><meta property="og:site_name" content="Avtokraski_Pro">'
+           '<meta property="og:type" content="product"><meta property="og:site_name" content="Автокраски PRO">'
            '<meta property="og:title" content="%s"><meta property="og:description" content="%s"><meta property="og:url" content="%s">'
            '<meta property="og:image" content="%s"><meta property="og:locale" content="ru_RU">'
            '<link rel="icon" href="/img/ig-av.webp" type="image/webp"><meta name="theme-color" content="#c8161d">'
@@ -552,7 +579,7 @@ open(OUT + '/sitemap.xml', 'w').write('\n'.join(sm) + '\n')
 open(OUT + '/robots.txt', 'w').write('User-agent: *\nAllow: /\n\nSitemap: %s/sitemap.xml\nHost: %s\n' % (DOMAIN, DOMAIN))
 
 home = open(OUT + '/index.html', encoding='utf8').read()
-nf = re.sub(r'<title>.*?</title>', '<title>Страница не найдена | Avtokraski_Pro</title><meta name="robots" content="noindex">', home)
+nf = re.sub(r'<title>.*?</title>', '<title>Страница не найдена | Автокраски PRO</title><meta name="robots" content="noindex">', home)
 nf = re.sub(r'<header class="hero".*?</header>', '<header class="hero"><h1>Страница не найдена</h1><p>Такой страницы нет. Перейдите на <a href="/">главную</a> или воспользуйтесь поиском по каталогу.</p></header>', nf, flags=re.S)
 nf = re.sub(r'<script type="application/ld\+json">.*?</script>', '', nf)
 open(OUT + '/404.html', 'w', encoding='utf8').write(nf)
